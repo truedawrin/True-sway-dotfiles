@@ -37,6 +37,7 @@ window#waybar {
 #pulseaudio,
 #custom-microphone,
 #backlight,
+#custom-battery,
 #battery,
 #idle_inhibitor,
 #custom-screen-recorder,
@@ -126,6 +127,7 @@ window#waybar {
 #memory,
 #pulseaudio,
 #backlight,
+#custom-battery,
 #battery,
 #idle_inhibitor,
 #custom-power,
@@ -176,13 +178,32 @@ window#waybar {
 #cpu.critical,
 #memory.critical,
 #disk.critical,
-#battery.critical {
+#custom-battery.critical {
     color: @theme_urgent;
 }
 
-#battery.charging,
-#battery.plugged {
+#custom-battery.charging,
+#custom-battery.full {
     color: @theme_accent;
+}
+
+#custom-battery.low {
+    color: @theme_warning;
+}
+
+#custom-battery.unavailable {
+    color: @theme_muted;
+}
+
+tooltip {
+    background-color: alpha(@theme_bg, 0.96);
+    border: 1px solid alpha(@theme_fg, 0.22);
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: @theme_fg;
+    padding: 6px 8px;
 }
 
 #pulseaudio.muted {

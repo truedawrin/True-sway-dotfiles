@@ -25,6 +25,7 @@ pulsemixer
 libpulse
 mpd
 mpc
+power-profiles-daemon
 btop
 pacman-contrib
 brightnessctl

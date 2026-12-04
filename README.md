@@ -19,7 +19,7 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-The installer checks for conflicts, installs any missing official packages listed in `packages.arch`, installs AUR packages listed in `packages.aur`, enables Bluetooth and MPD, and links `config/` into `~/.config`. It uses `paru` or `yay` if available; if neither is installed, it builds `paru` from the AUR. Review package prompts as they appear. Existing files that conflict with a Stow link are left alone; the installer prints the paths to move or back up before retrying.
+The installer checks for conflicts, installs any missing official packages listed in `packages.arch`, installs AUR packages listed in `packages.aur`, enables Bluetooth, power-profiles-daemon and MPD, installs the low-battery systemd/udev integration, and links `config/` into `~/.config`. It uses `paru` or `yay` if available; if neither is installed, it builds `paru` from the AUR. Review package prompts as they appear. Existing files that conflict with a Stow link are left alone; the installer prints the paths to move or back up before retrying.
 
 The installer checks installed package and service state before making changes. Run it again after pulling updates; if everything is already present and linked, it reports that and exits without reinstalling packages. `--check` only reports missing packages, service setup, or link work. `--no-packages` only refreshes the Stow links.
 
@@ -32,6 +32,8 @@ Put your images in `~/Pictures/Wallpapers`, then start a Sway session. The wallp
 The clipboard history is saved by `cliphist` while Sway is running. Copy text or an image, then press **Mod+V** to search the history. The installer reloads Sway when it is run inside a Sway session; otherwise, run `swaymsg reload` once after installing to start the clipboard watchers.
 
 The installer starts Mako from Sway and enables MPD and Bluetooth. The Wi-Fi click action opens Impala, which needs `iwd` as its Wi-Fi backend; the installer installs both, but does not enable `iwd.service` because that can conflict with NetworkManager or another Wi-Fi backend. Enable it only if you choose iwd to manage Wi-Fi.
+
+The battery module shows the current charge and profile. Middle-click it to choose an available power profile. The automatic systemd/udev helper switches to `performance` as soon as an external power source is detected; while unplugged, it switches to `power-saver` at 20% or less. If a machine does not expose a `performance` profile, the helper uses `balanced` while charging.
 
 ## Key controls
 

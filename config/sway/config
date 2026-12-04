@@ -14,3 +14,10 @@ include ~/.config/sway/config.d/*.conf
 
 # Distro snippets: systemd/D-Bus session environment.
 include /etc/sway/config.d/*
+
+# Replace eDP-1 if your monitor name is different (check with: swaymsg -t get_outputs)
+output eDP-1 allow_tearing yes
+
+# Allow games in fullscreen to bypass vsync (requires the game to have vsync off)
+output eDP-1 max_render_time off
+

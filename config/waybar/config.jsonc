@@ -26,7 +26,7 @@
             "backlight",
             "pulseaudio",
             "custom/microphone",
-            "battery",
+            "custom/battery",
             "disk",
             "cpu",
             "memory",

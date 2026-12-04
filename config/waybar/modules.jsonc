@@ -85,13 +85,15 @@
         "format": " {percentage: >3}%",
         "on-click": "kitty --class waybar-system --title btop -e btop"
     },
-    "battery": {
-        "states": { "warning": 30, "critical": 15 },
-        "format": "{icon} {capacity: >3}%",
-        "format-charging": " {capacity}%",
-        "format-plugged": " {capacity}%",
-        "format-alt": "{icon} {time}",
-        "format-icons": ["", "", "", "", ""]
+
+    "custom/battery": {
+        "exec": "$HOME/.config/waybar/scripts/battery-status.sh",
+        "return-type": "json",
+        "format": "{text}",
+        "interval": 30,
+        "tooltip": true,
+        "signal": 8,
+        "on-click-middle": "$HOME/.config/waybar/scripts/power-profile-menu.sh"
     },
 
   "mpris": {
