@@ -19,7 +19,7 @@ entries=()
 for profile in performance balanced power-saver; do
     if grep -Eq "^[[:space:]]*\*?[[:space:]]*${profile}:[[:space:]]*$" <<<"$available"; then
         case "$profile" in
-            performance) label="⚡ Performance" ;;
+            performance) label="🗲 Performance" ;;
             balanced)    label="◉ Balanced" ;;
             power-saver) label="☾ Power Saver" ;;
         esac

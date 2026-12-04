@@ -94,6 +94,8 @@ if command -v systemctl >/dev/null 2>&1; then
     systemctl is-active --quiet bluetooth.service 2>/dev/null || service_setup_needed=true
     systemctl is-enabled --quiet power-profiles-daemon.service 2>/dev/null || service_setup_needed=true
     systemctl is-active --quiet power-profiles-daemon.service 2>/dev/null || service_setup_needed=true
+    systemctl --user is-enabled --quiet mako.service 2>/dev/null && service_setup_needed=true
+    systemctl --user is-active --quiet mako.service 2>/dev/null && service_setup_needed=true
     systemctl --user is-enabled --quiet mpd.service 2>/dev/null || service_setup_needed=true
     systemctl --user is-active --quiet mpd.service 2>/dev/null || service_setup_needed=true
 else
@@ -113,7 +115,7 @@ fi
 if $check_only; then
     if ((${#missing[@]})); then printf 'Missing official packages: %s\n' "${missing[*]}"; fi
     if ((${#missing_aur[@]})); then printf 'Missing AUR packages: %s\n' "${missing_aur[*]}"; fi
-    $service_setup_needed && echo "Bluetooth, power-profiles-daemon, and/or MPD service setup is incomplete."
+    $service_setup_needed && echo "Bluetooth, power profiles, notification-daemon migration, and/or MPD service setup is incomplete."
     $power_integration_needed && echo "Power-profile systemd/udev integration files need installation or updating."
     $links_needed && echo "Some configuration links still need to be created or refreshed (or Stow is missing)."
     if ((${#missing[@]} + ${#missing_aur[@]})) || $service_setup_needed || $power_integration_needed || $links_needed; then
@@ -175,6 +177,9 @@ if $install_packages; then
     sudo systemctl daemon-reload
     sudo udevadm control --reload-rules
 
+    echo "Switching notification daemon from Mako to SwayNC..."
+    systemctl --user disable --now mako.service >/dev/null 2>&1 || true
+
     echo "Enabling Bluetooth, power-profiles-daemon, and MPD services..."
     sudo systemctl enable --now bluetooth.service power-profiles-daemon.service
     systemctl --user enable --now mpd.service
@@ -188,7 +193,7 @@ if ! command -v stow >/dev/null 2>&1; then
     exit 1
 fi
 
-mkdir -p "$HOME/.config" "$HOME/.cache/wallpaper-theme" \
+mkdir -p "$HOME/.config" "$HOME/.config/dotfiles" "$HOME/.cache/wallpaper-theme" \
     "$HOME/Pictures/Wallpapers" "$HOME/Videos" \
     "$HOME/.local/share/mpd/playlists" "$HOME/.local/state/mpd" \
     "$HOME/.config/btop/themes"
@@ -197,10 +202,12 @@ cd "$repo_dir"
 stow --target="$HOME/.config" --restow config
 
 if $install_packages; then
-    # Mako starts through Sway's autostart. Reloading now applies that change
-    # when this installer is run from the configured desktop session.
+    # Sway autostart starts SwayNC and the game watcher; restart Waybar to load
+    # the new notification-center module when setup runs inside the desktop.
     if [[ -n "${SWAYSOCK:-}" ]] && command -v swaymsg >/dev/null 2>&1; then
         swaymsg reload >/dev/null 2>&1 || true
+        swaymsg exec --no-startup-id "$HOME/.config/sway/scripts/start-notification-center --restart" >/dev/null 2>&1 || true
+        swaymsg exec --no-startup-id "$HOME/.config/waybar/scripts/restart-waybar.sh" >/dev/null 2>&1 || true
     fi
 fi
 

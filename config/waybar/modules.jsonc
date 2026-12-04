@@ -90,11 +90,23 @@
         "exec": "$HOME/.config/waybar/scripts/battery-status.sh",
         "return-type": "json",
         "format": "{text}",
-        "interval": 30,
+        "interval": 5,
         "tooltip": true,
         "signal": 8,
         "on-click-middle": "$HOME/.config/waybar/scripts/power-profile-menu.sh"
     },
+
+  "custom/timer": {
+    "exec": "$HOME/.config/sway/scripts/countdown-timer --status",
+    "hide-empty-text": true,
+    "return-type": "json",
+    "format": "{text}",
+    "interval": 1,
+    "signal": 11,
+    "tooltip": true,
+    "on-click": "sh -c '$HOME/.config/sway/scripts/countdown-timer --toggle'",
+    "on-click-right": "sh -c '$HOME/.config/sway/scripts/countdown-timer --cancel'"
+  },
 
   "mpris": {
     "player": "playerctld",
@@ -177,6 +189,26 @@
     // "on-click": "wlogout -p layer-shell",
     "on-click": "~/.config/rofi/powermenu/power-menu.sh",
     "tooltip": false
+  },
+  "custom/notification": {
+    "tooltip": true,
+    "format": "󰅂 {icon}",
+    "format-icons": {
+      "notification": "󰂚",
+      "none": "󰂜",
+      "dnd-notification": "󰂠",
+      "dnd-none": "󰪓",
+      "inhibited-notification": "󰂛",
+      "inhibited-none": "󰂛",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
   },
   "bluetooth": {
     "format": " {status}",

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID}/dotfiles-overview"
+PATTERNS_FILE="$HOME/.config/sway/game-window-patterns"
+CONTROL="$HOME/.config/sway/scripts/overview-control"
+mkdir -p "$RUNTIME_DIR"
+exec 9>"$RUNTIME_DIR/game-mode-watch.lock"
+/usr/bin/flock -n 9 || exit 0
+
+is_game_window_open() {
+    local patterns tree
+    [[ -r "$PATTERNS_FILE" ]] || return 1
+    patterns="$(/usr/bin/grep -Ev '^[[:space:]]*(#|$)' "$PATTERNS_FILE" | /usr/bin/paste -sd '|' -)"
+    [[ -n "$patterns" ]] || return 1
+    tree="$(/usr/bin/swaymsg -t get_tree -r 2>/dev/null)" || return 1
+    /usr/bin/jq -e --arg pattern "$patterns" \
+        '[.. | objects | select(.type? == "con" and .pid? != null) | select(((.app_id // "") | test($pattern; "i")) or ((.name // "") | test($pattern; "i")))] | length > 0' \
+        <<<"$tree" >/dev/null
+}
+
+refresh_game_state() {
+    if is_game_window_open; then
+        [[ -e "$RUNTIME_DIR/game-auto" ]] || "$CONTROL" game auto true
+    else
+        [[ ! -e "$RUNTIME_DIR/game-auto" ]] || "$CONTROL" game auto false
+    fi
+}
+
+while true; do
+    refresh_game_state || true
+    while IFS= read -r _event; do
+        refresh_game_state || true
+    done < <(/usr/bin/swaymsg -m -t subscribe '["window"]' 2>/dev/null || true)
+    sleep 2
+done

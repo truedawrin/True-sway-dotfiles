@@ -18,7 +18,9 @@ if [[ ! "$raw_capacity" =~ ^[0-9]{1,3}$ ]]; then
 fi
 
 capacity=$((10#$raw_capacity))
-profile="$(/usr/bin/powerprofilesctl get 2>/dev/null || printf 'unknown')"
+# Keep a slow system-bus activation from delaying the battery indicator at login.
+# Battery values come directly from sysfs and do not depend on this service.
+profile="$(/usr/bin/timeout --foreground 0.25 /usr/bin/powerprofilesctl get 2>/dev/null || printf 'starting')"
 
 icon="󰁹"
 class="normal"

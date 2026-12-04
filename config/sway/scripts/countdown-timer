@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+state_file="$state_dir/countdown-timer.state"
+lock_file="$state_dir/countdown-timer.lock"
+mkdir -p "$state_dir"
+
+refresh_waybar() { /usr/bin/pkill -RTMIN+11 -x waybar 2>/dev/null || true; }
+notify() { /usr/bin/notify-send --app-name="Countdown timer" --icon=alarm-clock "$1" "$2"; }
+
+load_state() {
+    STATUS=""; DEADLINE=0; REMAINING=0; LABEL="Timer finished"
+    [[ -r "$state_file" ]] || return 1
+    local key value
+    while IFS='=' read -r key value; do
+        case "$key" in
+            STATUS) STATUS="$value" ;;
+            DEADLINE) DEADLINE="$value" ;;
+            REMAINING) REMAINING="$value" ;;
+            LABEL) LABEL="$value" ;;
+        esac
+    done <"$state_file"
+    [[ "$STATUS" =~ ^(running|paused)$ && "$DEADLINE" =~ ^[0-9]+$ && "$REMAINING" =~ ^[0-9]+$ ]]
+}
+
+save_state() {
+    local temp
+    temp="$(/usr/bin/mktemp "$state_dir/.countdown.XXXXXX")"
+    {
+        printf 'STATUS=%s\n' "$STATUS"
+        printf 'DEADLINE=%s\n' "$DEADLINE"
+        printf 'REMAINING=%s\n' "$REMAINING"
+        printf 'LABEL=%s\n' "$LABEL"
+    } >"$temp"
+    /usr/bin/mv -f -- "$temp" "$state_file"
+}
+
+finish_if_expired() {
+    [[ "$STATUS" == running ]] || return 0
+    local now
+    now="$(/usr/bin/date +%s)"
+    ((DEADLINE > now)) && return 0
+    /usr/bin/rm -f -- "$state_file"
+    refresh_waybar
+    notify "Timer finished" "$LABEL"
+    return 1
+}
+
+format_duration() {
+    local seconds="$1" hours minutes
+    if ((seconds >= 3600)); then
+        hours=$((seconds / 3600)); minutes=$(((seconds % 3600) / 60)); seconds=$((seconds % 60))
+        printf '%02d:%02d:%02d' "$hours" "$minutes" "$seconds"
+    else
+        printf '%02d:%02d' "$((seconds / 60))" "$((seconds % 60))"
+    fi
+}
+
+write_status() {
+    local now left text tooltip class
+    if ! load_state; then
+        printf '{"text":"","tooltip":"No timer running","class":"inactive"}\n'
+        return 0
+    fi
+    if ! finish_if_expired; then
+        printf '{"text":"","tooltip":"No timer running","class":"inactive"}\n'
+        return 0
+    fi
+    if [[ "$STATUS" == running ]]; then
+        now="$(/usr/bin/date +%s)"
+        left=$((DEADLINE - now))
+        text="󰥔 $(format_duration "$left")"
+        tooltip="Click to pause • Right-click to cancel"
+        class=running
+    else
+        left="$REMAINING"
+        text="󰥔 $(format_duration "$left") 󰏤"
+        tooltip="Paused • Click to resume • Right-click to cancel"
+        class=paused
+    fi
+    printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$text" "$tooltip" "$class"
+}
+
+start_timer() {
+    local seconds="$1" label="$2" now
+    [[ "$seconds" =~ ^[0-9]+$ ]] && ((seconds >= 1 && seconds <= 86400)) || {
+        notify "Invalid duration" "Choose a timer from 1 second to 24 hours."
+        return 1
+    }
+    exec 9>"$lock_file"; /usr/bin/flock -x 9
+    now="$(/usr/bin/date +%s)"
+    STATUS=running; DEADLINE=$((now + seconds)); REMAINING="$seconds"; LABEL="$label"
+    save_state
+    /usr/bin/flock -u 9
+    refresh_waybar
+    notify "Timer started" "$(format_duration "$seconds")"
+}
+
+case "${1:-menu}" in
+    --status)
+        exec 9>"$lock_file"; /usr/bin/flock -x 9
+        write_status
+        ;;
+    --active)
+        exec 9>"$lock_file"; /usr/bin/flock -x 9
+        if load_state && finish_if_expired; then exit 0; else exit 1; fi
+        ;;
+    --toggle)
+        exec 9>"$lock_file"; /usr/bin/flock -x 9
+        if ! load_state || ! finish_if_expired; then exit 0; fi
+        now="$(/usr/bin/date +%s)"
+        if [[ "$STATUS" == running ]]; then
+            REMAINING=$((DEADLINE - now)); DEADLINE=0; STATUS=paused
+            save_state
+            /usr/bin/flock -u 9
+            notify "Timer paused" "Click the Waybar timer to resume."
+        else
+            DEADLINE=$((now + REMAINING)); STATUS=running
+            save_state
+            /usr/bin/flock -u 9
+            notify "Timer resumed" "$(format_duration "$REMAINING") remaining."
+        fi
+        refresh_waybar
+        ;;
+    --cancel)
+        exec 9>"$lock_file"; /usr/bin/flock -x 9
+        if load_state; then /usr/bin/rm -f -- "$state_file"; fi
+        /usr/bin/flock -u 9
+        refresh_waybar
+        notify "Timer stopped" "The countdown was cancelled."
+        ;;
+    --start)
+        [[ $# -ge 3 ]] || exit 2
+        start_timer "$2" "$3"
+        ;;
+    menu)
+        choice="$(printf '%s\n' '5 minutes' '10 minutes' '15 minutes' '25 minutes' '30 minutes' '45 minutes' '60 minutes' 'Custom duration…' 'Cancel running timer' | rofi -dmenu -i -p 'Countdown timer' -l 9)" || exit 0
+        [[ -n "$choice" ]] || exit 0
+        if [[ "$choice" == 'Cancel running timer' ]]; then exec "$0" --cancel; fi
+        if [[ "$choice" == 'Custom duration…' ]]; then
+            minutes="$(printf '5\n' | rofi -dmenu -i -p 'Minutes (1–1440)' -l 1)" || exit 0
+            [[ "$minutes" =~ ^[0-9]{1,4}$ ]] && ((minutes >= 1 && minutes <= 1440)) || { notify "Invalid duration" "Enter a whole number from 1 to 1440."; exit 1; }
+        else
+            minutes="${choice% minutes}"
+        fi
+        exec "$0" --start "$((minutes * 60))" "$minutes-minute timer finished."
+        ;;
+    *)
+        printf 'Usage: %s [--status|--active|--toggle|--cancel|--start SECONDS LABEL]\n' "$0" >&2
+        exit 2
+        ;;
+esac

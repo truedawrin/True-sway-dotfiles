@@ -39,6 +39,7 @@ window#waybar {
 #backlight,
 #custom-battery,
 #battery,
+#custom-timer,
 #idle_inhibitor,
 #custom-screen-recorder,
 #custom-power,
@@ -116,6 +117,16 @@ window#waybar {
     padding: 0 12px 0 14px;
     border-left: 1px solid alpha(@theme_fg, 0.18);
     font-weight: 700;
+}
+
+#custom-timer {
+    color: @theme_accent;
+    font-weight: 700;
+    padding: 0 8px;
+}
+
+#custom-timer.paused {
+    color: @theme_warning;
 }
 
 #network,

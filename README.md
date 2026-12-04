@@ -21,6 +21,8 @@ cd ~/dotfiles
 
 The installer checks for conflicts, installs any missing official packages listed in `packages.arch`, installs AUR packages listed in `packages.aur`, enables Bluetooth, power-profiles-daemon and MPD, installs the low-battery systemd/udev integration, and links `config/` into `~/.config`. It uses `paru` or `yay` if available; if neither is installed, it builds `paru` from the AUR. Review package prompts as they appear. Existing files that conflict with a Stow link are left alone; the installer prints the paths to move or back up before retrying.
 
+SwayNC is installed as `swaync-git` because its calendar control-center widget is available in the upstream build and not in the stable package version currently in Arch’s repositories.
+
 The installer checks installed package and service state before making changes. Run it again after pulling updates; if everything is already present and linked, it reports that and exits without reinstalling packages. `--check` only reports missing packages, service setup, or link work. `--no-packages` only refreshes the Stow links.
 
 To preview package gaps and link conflicts without changing anything, run `./install.sh --check`. To only refresh the links, use `./install.sh --no-packages`.
@@ -31,9 +33,11 @@ Put your images in `~/Pictures/Wallpapers`, then start a Sway session. The wallp
 
 The clipboard history is saved by `cliphist` while Sway is running. Copy text or an image, then press **Mod+V** to search the history. The installer reloads Sway when it is run inside a Sway session; otherwise, run `swaymsg reload` once after installing to start the clipboard watchers.
 
-The installer starts Mako from Sway and enables MPD and Bluetooth. The Wi-Fi click action opens Impala, which needs `iwd` as its Wi-Fi backend; the installer installs both, but does not enable `iwd.service` because that can conflict with NetworkManager or another Wi-Fi backend. Enable it only if you choose iwd to manage Wi-Fi.
+The installer starts SwayNC from Sway, disables the old Mako user service when present, and enables MPD and Bluetooth. The Wi-Fi click action opens Impala, which needs `iwd` as its Wi-Fi backend; the installer installs both, but does not enable `iwd.service` because that can conflict with NetworkManager or another Wi-Fi backend. Enable it only if you choose iwd to manage Wi-Fi.
 
-The battery module shows the current charge and profile. Middle-click it to choose an available power profile. The automatic systemd/udev helper switches to `performance` as soon as an external power source is detected; while unplugged, it switches to `power-saver` at 20% or less. If a machine does not expose a `performance` profile, the helper uses `balanced` while charging.
+The battery module shows the current charge and profile. Middle-click it to choose an available power profile. Battery and charger events refresh the module immediately, with a five-second polling interval as a fallback. The automatic systemd/udev helper switches to `performance` as soon as an external power source is detected; while unplugged, it switches to `power-saver` at 20% or less. If a machine does not expose a `performance` profile, the helper uses `balanced` while charging.
+
+The Waybar arrow opens SwayNC’s overview with a calendar, notification history, clear-all, Do Not Disturb, Wi-Fi and Bluetooth toggles, media controls, volume, brightness, and game mode. The Pomodoro controls start focus/break sessions, pause/resume, reset, change the default intervals, or enter a custom duration; the live countdown appears in Waybar. Edit `~/.config/dotfiles/pomodoro.conf` to choose defaults. Notification history stays available while SwayNC is running. Game mode switches the power profile to performance; Sway watches game windows and turns it on automatically for matching Steam game windows, Gamescope and The Witcher 2. Add a case-insensitive app-id or window-title regex to `config/sway/game-window-patterns` for other games. On battery, automatic game mode can temporarily override the 20% saver profile; closing the game restores the normal charger/battery policy.
 
 ## Key controls
 

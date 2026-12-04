@@ -60,8 +60,8 @@ apply_wallpaper() {
     mkdir -p "$HOME/.config/waybar" "$HOME/.config/btop/themes"
     wallust run --quiet --skip-sequences --config-dir "$HOME/.config/wallust" "$image"
     apply_wallust_accent
-    if command -v makoctl >/dev/null; then
-        makoctl reload >/dev/null 2>&1 || true
+    if command -v swaync-client >/dev/null; then
+        swaync-client -rs >/dev/null 2>&1 || true
     fi
     local state_tmp="$STATE_FILE.tmp.$$"
     printf '%s\n' "$image" > "$state_tmp"

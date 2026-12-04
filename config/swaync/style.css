@@ -1,0 +1,204 @@
+@import url("fallback-colors.css");
+@import url("../../.cache/wallpaper-theme/swaync-colors.css");
+
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", sans-serif;
+  font-size: 12px;
+}
+
+.control-center,
+.notification-window {
+  background: transparent;
+  color: @swaync_fg;
+}
+
+.control-center {
+  background-color: alpha(@swaync_bg, 0.94);
+  border: 1px solid alpha(@swaync_fg, 0.20);
+  border-radius: 24px;
+  padding: 14px;
+}
+
+.widget-title,
+.widget-calendar,
+.widget-dnd,
+.widget-buttons-grid,
+.widget-mpris,
+.widget-volume,
+.widget-backlight,
+.widget-notifications {
+  background: transparent;
+  color: @swaync_fg;
+  margin: 4px 0;
+}
+
+.widget-title {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 4px 4px;
+}
+
+.widget-title > button,
+.widget-dnd switch {
+  background: alpha(@swaync_accent, 0.22);
+  color: @swaync_fg;
+  border: 1px solid alpha(@swaync_fg, 0.16);
+  border-radius: 14px;
+  padding: 6px 10px;
+}
+
+.widget-dnd label {
+  color: @swaync_fg;
+  font-size: 13px;
+}
+
+.widget-dnd switch slider {
+  border-radius: 999px;
+}
+
+.widget-buttons-grid flowboxchild > button {
+  background: alpha(@swaync_accent, 0.20);
+  color: @swaync_fg;
+  border: 1px solid alpha(@swaync_fg, 0.14);
+  border-radius: 15px;
+  padding: 12px 7px;
+  min-height: 38px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.widget-buttons-grid flowboxchild > button:hover,
+.widget-title > button:hover {
+  background: alpha(@swaync_accent, 0.34);
+  border-color: alpha(@swaync_fg, 0.28);
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+  background: @swaync_accent;
+  color: @swaync_bg;
+}
+
+.widget-mpris {
+  --mpris-album-art-icon-size: 92px;
+  --mpris-album-art-shadow: 0 5px 18px alpha(@swaync_bg, 0.55);
+  --mpris-album-art-overlay: alpha(@swaync_bg, 0.68);
+  --mpris-button-hover: alpha(@swaync_fg, 0.18);
+  padding: 0;
+}
+
+.widget-mpris .widget-mpris-player {
+  margin: 7px 0;
+  border-radius: 18px;
+  box-shadow: var(--mpris-album-art-shadow);
+}
+
+.widget-mpris .widget-mpris-player .mpris-background {
+  filter: blur(12px);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  padding: 12px;
+  background-color: var(--mpris-album-art-overlay);
+  color: @swaync_fg;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art {
+  border-radius: 14px;
+  -gtk-icon-size: var(--mpris-album-art-icon-size);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  color: @swaync_fg;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  color: alpha(@swaync_fg, 0.78);
+  font-size: 11px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button,
+.widget-mpris > box > button {
+  color: @swaync_fg;
+  border-radius: 999px;
+  background: alpha(@swaync_bg, 0.42);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button:hover,
+.widget-mpris > box > button:hover {
+  background: var(--mpris-button-hover);
+}
+
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  min-height: 7px;
+  border-radius: 999px;
+  background: alpha(@swaync_fg, 0.16);
+}
+
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  background: @swaync_accent;
+  border-radius: 999px;
+}
+
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  min-width: 15px;
+  min-height: 15px;
+  background: @swaync_fg;
+  border: 2px solid alpha(@swaync_accent, 0.82);
+  border-radius: 999px;
+}
+
+.widget-calendar {
+  background: alpha(@swaync_bg, 0.46);
+  border: 1px solid alpha(@swaync_fg, 0.12);
+  border-radius: 17px;
+  padding: 8px;
+}
+
+.widget-calendar calendar {
+  background: transparent;
+  color: @swaync_fg;
+}
+
+.widget-calendar calendar button {
+  color: @swaync_fg;
+  border-radius: 9px;
+}
+
+.widget-calendar calendar button:hover {
+  background: alpha(@swaync_accent, 0.28);
+}
+
+.widget-calendar calendar:selected,
+.widget-calendar calendar button:checked {
+  background: @swaync_accent;
+  color: @swaync_bg;
+}
+
+.notification-row,
+.notification-row:focus,
+.notification-row:hover {
+  outline: none;
+  background: transparent;
+}
+
+.notification {
+  background-color: alpha(@swaync_bg, 0.97);
+  color: @swaync_fg;
+  border: 1px solid alpha(@swaync_fg, 0.17);
+  border-radius: 16px;
+  margin: 5px 0;
+  padding: 8px;
+}
+
+.notification-content { padding: 5px; }
+.notification-content .summary { color: @swaync_fg; font-weight: 700; }
+.notification-content .body,
+.notification-content .time { color: alpha(@swaync_fg, 0.80); }
+.notification-default-action,
+.notification-action { background: transparent; color: @swaync_fg; }
+.notification.critical { border-color: @swaync_urgent; }
+scrollbar slider { background: alpha(@swaync_accent, 0.48); border-radius: 999px; min-width: 5px; }

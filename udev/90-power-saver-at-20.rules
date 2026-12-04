@@ -1,1 +1,1 @@
-ACTION=="add|change", SUBSYSTEM=="power_supply", RUN+="/usr/bin/systemctl --no-block start power-saver-at-20.service"
+ACTION=="add|change", SUBSYSTEM=="power_supply", RUN+="/usr/bin/pkill -RTMIN+8 -x waybar", RUN+="/usr/bin/systemctl --no-block start power-saver-at-20.service"

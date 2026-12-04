@@ -1,0 +1,5 @@
+@define-color swaync_bg {{background}};
+@define-color swaync_fg {{foreground}};
+@define-color swaync_accent {{color4}};
+@define-color swaync_muted {{color8}};
+@define-color swaync_urgent {{color1}};

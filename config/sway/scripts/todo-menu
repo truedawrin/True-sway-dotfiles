@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+todo_file="$state_dir/todos.tsv"
+mkdir -p "$state_dir"
+[[ -e "$todo_file" ]] || : >"$todo_file"
+
+while true; do
+    choice="$(
+        {
+            printf '%s\n' '+ Add a task' '- Clear completed'
+            while IFS=$'\t' read -r state text; do
+                [[ -n "$text" ]] || continue
+                if [[ "$state" == done ]]; then printf '[x] %s\n' "$text"; else printf '[ ] %s\n' "$text"; fi
+            done <"$todo_file"
+        } | rofi -dmenu -i -p 'To-do list'
+    )" || exit 0
+    [[ -n "$choice" ]] || exit 0
+
+    case "$choice" in
+        '+ Add a task')
+            text="$(rofi -dmenu -i -p 'New task')" || exit 0
+            [[ -n "$text" ]] || continue
+            [[ "$text" != *$'\t'* ]] || { notify-send 'To-do list' 'Tabs are not allowed in a task.'; continue; }
+            printf 'open\t%s\n' "$text" >>"$todo_file"
+            ;;
+        '- Clear completed')
+            temp="$(mktemp "$state_dir/.todos.XXXXXX")"
+            awk -F '\t' '$1 != "done"' "$todo_file" >"$temp"
+            mv -f -- "$temp" "$todo_file"
+            ;;
+        '[ ] '*|'[x] '*)
+            temp="$(mktemp "$state_dir/.todos.XXXXXX")"
+            changed=false
+            while IFS=$'\t' read -r state text; do
+                [[ -n "$text" ]] || continue
+                line="[ ] $text"
+                [[ "$state" == done ]] && line="[x] $text"
+                if [[ "$changed" == false && "$line" == "$choice" ]]; then
+                    if [[ "$state" == done ]]; then state=open; else state=done; fi
+                    changed=true
+                fi
+                printf '%s\t%s\n' "$state" "$text" >>"$temp"
+            done <"$todo_file"
+            mv -f -- "$temp" "$todo_file"
+            ;;
+        *) exit 0 ;;
+    esac
+done

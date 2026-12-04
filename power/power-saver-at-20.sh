@@ -9,6 +9,10 @@ log() {
     /usr/bin/logger -t power-profile-autoswitch -- "$*" 2>/dev/null || true
 }
 
+# Refresh the Waybar battery module as soon as the power-supply event runs,
+# even when the selected profile does not need to change.
+/usr/bin/pkill -RTMIN+8 -x waybar 2>/dev/null || true
+
 profile_available() {
     local profile="$1"
     local profiles
@@ -64,6 +68,14 @@ battery_is_charging() {
     return 1
 }
 
+game_mode_active() {
+    local state_dir
+    for state_dir in /run/user/[0-9]*/dotfiles-overview; do
+        [[ -e "$state_dir/game-manual" || -e "$state_dir/game-auto" ]] && return 0
+    done
+    return 1
+}
+
 # Handle AC first. This branch deliberately runs before reading battery level,
 # so plugging in requests performance immediately.
 if external_power_connected || battery_is_charging; then
@@ -74,6 +86,12 @@ if external_power_connected || battery_is_charging; then
     else
         log "Charging detected, but neither performance nor balanced is available."
     fi
+    exit 0
+fi
+
+# A running game takes priority over the low-battery saver until it closes.
+if game_mode_active; then
+    set_profile performance "game mode is active"
     exit 0
 fi
 

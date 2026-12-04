@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Do not let two notification daemons race to own the session bus.
+if [[ "${1:-}" == --restart ]]; then
+    pkill -u "$UID" -x swaync 2>/dev/null || true
+    sleep 0.3
+fi
+pkill -u "$UID" -x mako 2>/dev/null || true
+if ! pgrep -u "$UID" -x swaync >/dev/null 2>&1; then
+    swaync >/dev/null 2>&1 &
+fi

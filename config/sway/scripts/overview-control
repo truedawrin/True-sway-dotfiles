@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID}/dotfiles-overview"
+mkdir -p "$RUNTIME_DIR"
+
+radio_type() {
+    case "$1" in
+        wifi) printf 'wlan\n' ;;
+        bluetooth) printf 'bluetooth\n' ;;
+        *) return 2 ;;
+    esac
+}
+
+radio_status() {
+    local requested="$1" device kind soft hard found=false
+    requested="$(radio_type "$requested")"
+    for device in /sys/class/rfkill/rfkill*; do
+        [[ -r "$device/type" && -r "$device/soft" && -r "$device/hard" ]] || continue
+        kind="$(<"$device/type")"
+        [[ "$kind" == "$requested" ]] || continue
+        found=true
+        soft="$(<"$device/soft")"
+        hard="$(<"$device/hard")"
+        if [[ "$soft" == 0 && "$hard" == 0 ]]; then
+            printf 'true\n'
+            return 0
+        fi
+    done
+    [[ "$found" == true ]] && { printf 'false\n'; return 0; }
+    printf 'false\n'
+}
+
+set_radio() {
+    local radio="$1" wanted="$2" kind
+    kind="$(radio_type "$radio")"
+    case "$wanted" in
+        true)  /usr/bin/rfkill unblock "$kind" ;;
+        false) /usr/bin/rfkill block "$kind" ;;
+        *) printf 'Expected true or false, got: %s\n' "$wanted" >&2; return 2 ;;
+    esac
+}
+
+profile_available() {
+    /usr/bin/powerprofilesctl list 2>/dev/null | /usr/bin/grep -Eq "^[[:space:]]*\\*?[[:space:]]*$1:[[:space:]]*$"
+}
+
+set_profile() {
+    local desired="$1"
+    if profile_available "$desired"; then
+        /usr/bin/powerprofilesctl set "$desired"
+    else
+        /usr/bin/notify-send "Power profile unavailable" "This laptop does not provide the $desired profile."
+        return 1
+    fi
+}
+
+restore_power_policy() {
+    local supply type online battery status capacity
+    for supply in /sys/class/power_supply/*; do
+        [[ -r "$supply/type" && -r "$supply/online" ]] || continue
+        type="$(<"$supply/type")"
+        [[ "$type" == Battery ]] && continue
+        online="$(<"$supply/online")"
+        [[ "$online" == 1 ]] && { set_profile performance; return; }
+    done
+    for battery in /sys/class/power_supply/BAT*; do
+        [[ -r "$battery/status" && -r "$battery/capacity" ]] || continue
+        status="$(<"$battery/status")"
+        capacity="$(<"$battery/capacity")"
+        if [[ "$status" == Discharging && "$capacity" =~ ^[0-9]{1,3}$ ]] && ((10#$capacity <= 20)); then
+            set_profile power-saver
+            return
+        fi
+    done
+    set_profile balanced
+}
+
+game_status() {
+    [[ -e "$RUNTIME_DIR/game-manual" || -e "$RUNTIME_DIR/game-auto" ]] && printf 'true\n' || printf 'false\n'
+}
+
+game_reconcile() {
+    if [[ -e "$RUNTIME_DIR/game-manual" || -e "$RUNTIME_DIR/game-auto" ]]; then
+        set_profile performance
+    else
+        restore_power_policy
+    fi
+}
+
+case "${1:-}" in
+    wifi|bluetooth)
+        case "${2:-}" in
+            status) radio_status "$1" ;;
+            set) set_radio "$1" "${3:-}" ;;
+            *) echo "Usage: $0 {wifi|bluetooth} {status|set true|false}" >&2; exit 2 ;;
+        esac
+        ;;
+    game)
+        case "${2:-}" in
+            status) game_status ;;
+            set)
+                case "${3:-}" in
+                    true) : > "$RUNTIME_DIR/game-manual" ;;
+                    false) rm -f "$RUNTIME_DIR/game-manual" ;;
+                    *) echo "Expected true or false" >&2; exit 2 ;;
+                esac
+                game_reconcile
+                /usr/bin/notify-send "Game mode" "$(game_status | grep -q true && echo 'Performance profile enabled.' || echo 'Automatic power policy restored.')"
+                ;;
+            auto)
+                case "${3:-}" in
+                    true) : > "$RUNTIME_DIR/game-auto" ;;
+                    false) rm -f "$RUNTIME_DIR/game-auto" ;;
+                    *) echo "Expected true or false" >&2; exit 2 ;;
+                esac
+                game_reconcile
+                ;;
+            *) echo "Usage: $0 game {status|set true|false|auto true|false}" >&2; exit 2 ;;
+        esac
+        ;;
+    *) echo "Usage: $0 {wifi|bluetooth|game} ..." >&2; exit 2 ;;
+esac

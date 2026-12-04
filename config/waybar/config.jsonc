@@ -22,6 +22,7 @@
             "custom/media-next",
             "mpris",
             "clock",
+            "custom/timer",
             "network",
             "backlight",
             "pulseaudio",

@@ -1,0 +1,5 @@
+# One case-insensitive regular expression per line (matches Sway app_id or title).
+# Steam game surfaces and common Wine game titles are included by default.
+^steam_app_[0-9]+$
+gamescope
+witcher[[:space:]_.-]*2|witcher2\.exe

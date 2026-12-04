@@ -1,0 +1,99 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "ignore-gtk-theme": true,
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "top",
+  "layer-shell": true,
+  "layer-shell-cover-screen": false,
+  "cssPriority": "user",
+  "control-center-margin-top": 8,
+  "control-center-margin-bottom": 8,
+  "control-center-margin-right": 8,
+  "control-center-margin-left": 8,
+  "control-center-width": 430,
+  "control-center-height": 1000,
+  "notification-window-width": 390,
+  "timeout": 8,
+  "timeout-low": 5,
+  "timeout-critical": 0,
+  "fit-to-screen": true,
+  "relative-timestamps": true,
+  "keyboard-shortcuts": true,
+  "notification-grouping": true,
+  "image-visibility": "when-available",
+  "transition-time": 180,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+  "text-empty": "You’re all caught up",
+  "widgets": [
+    "title",
+    "dnd",
+    "buttons-grid#quick",
+    "mpris",
+    "volume",
+    "backlight",
+    "notifications",
+    "calendar"
+  ],
+  "widget-config": {
+    "title": {
+      "text": "Overview & notifications",
+      "clear-all-button": true,
+      "button-text": "Clear all"
+    },
+    "dnd": { "text": "Do not disturb" },
+    "buttons-grid#quick": {
+      "buttons-per-row": 3,
+      "actions": [
+        {
+          "label": "󰖩  Wi-Fi",
+          "type": "toggle",
+          "active": false,
+          "command": "$HOME/.config/sway/scripts/overview-control wifi set \"$SWAYNC_TOGGLE_STATE\"",
+          "update-command": "$HOME/.config/sway/scripts/overview-control wifi status"
+        },
+        {
+          "label": "󰂯  Bluetooth",
+          "type": "toggle",
+          "active": false,
+          "command": "$HOME/.config/sway/scripts/overview-control bluetooth set \"$SWAYNC_TOGGLE_STATE\"",
+          "update-command": "$HOME/.config/sway/scripts/overview-control bluetooth status"
+        },
+        {
+          "label": "󰊗  Game mode",
+          "type": "toggle",
+          "active": false,
+          "command": "$HOME/.config/sway/scripts/overview-control game set \"$SWAYNC_TOGGLE_STATE\"",
+          "update-command": "$HOME/.config/sway/scripts/overview-control game status"
+        },
+        {
+          "label": "󰥔  Timer",
+          "command": "$HOME/.config/sway/scripts/countdown-timer"
+        },
+        {
+          "label": "󰄬  To-do",
+          "command": "$HOME/.config/sway/scripts/todo-menu"
+        }
+      ]
+    },
+    "mpris": {
+      "blacklist": [],
+      "autohide": true,
+      "show-album-art": "always",
+      "loop-carousel": false
+    },
+    "volume": { "show-per-app": false },
+    "backlight": { "device": "amdgpu_bl1" },
+    "notifications": { "vexpand": false },
+    "calendar": {
+      "show-week-numbers": false,
+      "show-day-label": true,
+      "show-date-label": true,
+      "show-heading": true,
+      "show-day-names": true,
+      "date-format": "%A, %B %-d, %Y"
+    }
+  }
+}
