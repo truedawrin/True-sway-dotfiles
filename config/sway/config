@@ -1,5 +1,6 @@
 # ============================================================================
-#  ~/.config/sway/config  —  my own Sway setup
+#  ~/.config/sway/config  —  my own SwayFX setup
+#  SwayFX keeps the Sway command, IPC, and config paths for compatibility.
 #  Docs: `man 5 sway`  ·  validate: `sway --validate -c ~/.config/sway/config`
 # ============================================================================
 

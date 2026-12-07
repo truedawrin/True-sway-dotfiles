@@ -161,7 +161,7 @@
   "disk": {
     // "interval": 30,
     "format": " {percentage_used}% ",
-    "path": "/",
+    "paths": ["/"],
     "on-click": "kitty --class waybar-system --title btop -e btop"
   },
   "backlight": {

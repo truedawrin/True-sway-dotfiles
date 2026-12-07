@@ -14,10 +14,11 @@ window#waybar {
 }
 
 #island {
-    background-color: alpha(@theme_bg, 0.88);
+    background-color: alpha(@theme_bg, 0.82);
     border: 1px solid alpha(@theme_fg, 0.16);
     border-radius: 999px;
-    padding: 0 10px;
+    padding: 0 8px;
+    transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 #custom-arch-logo,
@@ -145,7 +146,7 @@ window#waybar {
 #custom-pacman,
 #tray {
     color: @theme_fg;
-    padding: 0 7px;
+    padding: 0 6px;
 }
 
 #bluetooth {

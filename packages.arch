@@ -1,7 +1,11 @@
-# Arch Linux packages used by the Sway dotfiles and their default keybinds.
-sway
+# Arch Linux packages used by the SwayFX dotfiles and their default keybinds.
+greetd
+greetd-tuigreet
 waybar
 kitty
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
 fish
 starship
 rofi

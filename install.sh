@@ -7,6 +7,8 @@ aur_package_file="$repo_dir/packages.aur"
 autoswitch_source="$repo_dir/power/power-saver-at-20.sh"
 power_service_source="$repo_dir/systemd/power-saver-at-20.service"
 power_udev_source="$repo_dir/udev/90-power-saver-at-20.rules"
+# Ignore Codex environment metadata directories that can appear in the checkout.
+stow_ignore_args=(--ignore='^\.agents$' --ignore='^\.aws$' --ignore='^\.codex$')
 
 usage() {
     cat <<'EOF'
@@ -72,7 +74,7 @@ preflight_stow() {
         mkdir -p "$HOME/.config"
     fi
     cd "$repo_dir"
-    stow_output="$(stow --target="$HOME/.config" --simulate --verbose=1 config 2>&1)" || {
+    stow_output="$(stow "${stow_ignore_args[@]}" --target="$HOME/.config" --simulate --verbose=1 config 2>&1)" || {
         printf '%s\n' "$stow_output" >&2
         echo "Resolve the Stow conflicts above, then run ./install.sh again." >&2
         exit 1
@@ -199,10 +201,10 @@ mkdir -p "$HOME/.config" "$HOME/.config/dotfiles" "$HOME/.cache/wallpaper-theme"
     "$HOME/.config/btop/themes"
 
 cd "$repo_dir"
-stow --target="$HOME/.config" --restow config
+stow "${stow_ignore_args[@]}" --target="$HOME/.config" --restow config
 
 if $install_packages; then
-    # Sway autostart starts SwayNC and the game watcher; restart Waybar to load
+    # SwayFX autostart starts SwayNC and the game watcher; restart Waybar to load
     # the new notification-center module when setup runs inside the desktop.
     if [[ -n "${SWAYSOCK:-}" ]] && command -v swaymsg >/dev/null 2>&1; then
         swaymsg reload >/dev/null 2>&1 || true
